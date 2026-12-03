@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sé amable</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cielo-1: #7ec8f2;
+    --cielo-2: #b5e0fa;
+    --cielo-3: #e9f7ff;
+    --texto: #3f79a8;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body {
+    min-height: 100vh;
+    overflow: hidden;
+    background: linear-gradient(to bottom, var(--cielo-1) 0%, var(--cielo-2) 45%, var(--cielo-3) 100%);
+    font-family: "Fredoka", "Trebuchet MS", sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Sol difuso */
+  .sol {
+    position: fixed;
+    top: -140px; right: -140px;
+    width: 420px; height: 420px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,250,215,.95) 0%, rgba(255,244,190,.55) 35%, rgba(255,244,190,0) 70%);
+    animation: brillo 7s ease-in-out infinite;
+  }
+  @keyframes brillo { 50% { transform: scale(1.12); opacity: .85; } }
+
+  /* Capa de nubes (generadas con JS) */
+  #cielo { position: fixed; inset: 0; pointer-events: none; }
+  .nube {
+    position: absolute;
+    left: 0;
+    will-change: transform;
+    animation-name: pasar;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+  .nube svg { display: block; width: 100%; height: auto; }
+  @keyframes pasar {
+    from { transform: translate3d(-400px, 0, 0); }
+    to   { transform: translate3d(calc(100vw + 100px), 0, 0); }
+  }
+
+  /* Nube principal */
+  .principal {
+    position: relative;
+    z-index: 5;
+    width: min(92vw, 680px);
+    animation: flotar 6s ease-in-out infinite;
+    filter: drop-shadow(0 18px 22px rgba(70, 130, 185, .28));
+  }
+  .principal svg { display: block; width: 100%; height: auto; }
+  .frase {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 8% 18% 0;
+    color: var(--texto);
+    font-weight: 600;
+    font-size: clamp(1.1rem, 3.9vw, 2rem);
+    line-height: 1.3;
+    text-shadow: 0 1px 0 rgba(255,255,255,.9);
+  }
+  .corazon {
+    display: inline-block;
+    margin-left: .15em;
+    font-size: .85em;
+    color: #ff8fb1;
+    animation: latir 1.8s ease-in-out infinite;
+  }
+  @keyframes flotar { 50% { transform: translateY(-14px); } }
+  @keyframes latir { 0%,100% { transform: scale(1); } 50% { transform: scale(1.3); } }
+
+
+  /* ---------- Modo noche ---------- */
+  .sol { z-index: 0; }
+  #cielo { z-index: 1; }
+  .principal { cursor: pointer; transition: opacity .9s ease; -webkit-tap-highlight-color: transparent; }
+  .principal:focus-visible { outline: 3px solid #fff; outline-offset: 8px; border-radius: 40px; }
+
+  #noche {
+    position: fixed; inset: 0; z-index: 2;
+    background: radial-gradient(ellipse at 70% 0%, #2b2f6b 0%, #14163f 45%, #070816 100%);
+    opacity: 0; pointer-events: none;
+    transition: opacity 1.2s ease;
+  }
+  .luna {
+    position: absolute; top: 6%; right: 8%;
+    width: 90px; height: 90px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fffef2, #e9e6c9 60%, #cfcba8);
+    box-shadow: 0 0 60px 18px rgba(255,252,220,.25);
+  }
+  #espacio {
+    position: fixed; inset: 0; z-index: 3; overflow: hidden;
+    opacity: 0; pointer-events: none;
+    transition: opacity 1.4s ease .3s;
+  }
+  body.noche #noche, body.noche #espacio { opacity: 1; }
+  body.noche .principal { opacity: 0; pointer-events: none; }
+  body.noche .nave { pointer-events: auto; cursor: pointer; }
+
+  /* Estrellas que se desplazan: sensación de viaje */
+  .capa-estrellas {
+    position: absolute; top: 0; left: 0; height: 100%; width: 200vw;
+    animation: deriva linear infinite;
+  }
+  @keyframes deriva { to { transform: translateX(-100vw); } }
+  .estrella {
+    position: absolute; border-radius: 50%; background: #fff;
+    animation: titilar ease-in-out infinite;
+  }
+  @keyframes titilar { 50% { opacity: .25; } }
+
+  /* Nave */
+  .nave {
+    position: absolute; top: 42%; left: 0; width: 150px;
+    animation: cruzar 18s linear infinite;
+  }
+  .nave svg { display: block; width: 100%; height: auto; animation: vaiven 3s ease-in-out infinite; overflow: visible; }
+  @keyframes cruzar {
+    from { transform: translateX(-220px); }
+    to   { transform: translateX(calc(100vw + 60px)); }
+  }
+  @keyframes vaiven { 0%,100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-16px) rotate(4deg); } }
+  .luz { animation: parpadeo 1.2s ease-in-out infinite; filter: drop-shadow(0 0 4px currentColor); }
+  @keyframes parpadeo { 50% { opacity: .25; } }
+  .haz { animation: haz 2.4s ease-in-out infinite; }
+  @keyframes haz { 50% { opacity: .45; } }
+  .llama { transform-origin: 100% 50%; animation: llama .18s ease-in-out infinite alternate; }
+  @keyframes llama { to { transform: scaleX(.65); } }
+</style>
+</head>
+<body>
+  <div class="sol"></div>
+  <div id="cielo"></div>
+
+  <!-- Forma de nube reutilizable -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffffff"/>
+        <stop offset="1" stop-color="#e3f2fd"/>
+      </linearGradient>
+      <symbol id="nube" viewBox="0 0 300 130">
+        <g fill="url(#g)">
+          <ellipse cx="150" cy="95" rx="140" ry="32"/>
+          <circle cx="75" cy="80" r="42"/>
+          <circle cx="135" cy="55" r="52"/>
+          <circle cx="205" cy="68" r="42"/>
+          <circle cx="250" cy="88" r="28"/>
+        </g>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div id="noche"><div class="luna"></div></div>
+  <div id="espacio" aria-hidden="true">
+    <div class="nave">
+      <svg viewBox="0 0 170 90">
+        <defs>
+          <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#e8edf7"/><stop offset=".55" stop-color="#9ca9c9"/><stop offset="1" stop-color="#6b789c"/>
+          </linearGradient>
+          <linearGradient id="haz" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#d9ff9a" stop-opacity=".5"/><stop offset="1" stop-color="#d9ff9a" stop-opacity="0"/>
+          </linearGradient>
+          <radialGradient id="vidrio" cx=".4" cy=".3" r=".8">
+            <stop offset="0" stop-color="#e6fbff" stop-opacity=".95"/><stop offset="1" stop-color="#7fd6f5" stop-opacity=".55"/>
+          </radialGradient>
+        </defs>
+        <path class="haz" d="M62 60 L108 60 L150 130 L20 130 Z" fill="url(#haz)"/>
+        <ellipse cx="85" cy="55" rx="46" ry="11" fill="#5c6788"/>
+        <g>
+          <circle cx="85" cy="33" r="9" fill="#8de07a"/>
+          <ellipse cx="81" cy="32" rx="2.2" ry="3" fill="#13212a"/>
+          <ellipse cx="89" cy="32" rx="2.2" ry="3" fill="#13212a"/>
+        </g>
+        <path d="M52 44 Q52 8 85 8 Q118 8 118 44 Z" fill="url(#vidrio)" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/>
+        <path d="M63 30 Q66 18 78 14" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".8"/>
+        <ellipse cx="85" cy="47" rx="80" ry="17" fill="url(#metal)"/>
+        <ellipse cx="85" cy="42" rx="70" ry="6" fill="#fff" opacity=".35"/>
+        <circle class="luz" cx="22" cy="50" r="4" fill="#ff6b9a"/>
+        <circle class="luz" cx="52" cy="56" r="4" fill="#ffe14d" style="animation-delay:.25s"/>
+        <circle class="luz" cx="85" cy="58" r="4" fill="#6bff9e" style="animation-delay:.5s"/>
+        <circle class="luz" cx="118" cy="56" r="4" fill="#ffe14d" style="animation-delay:.75s"/>
+        <circle class="luz" cx="148" cy="50" r="4" fill="#ff6b9a" style="animation-delay:1s"/>
+      </svg>
+    </div>
+  </div>
+
+  <main class="principal" role="button" tabindex="0" aria-label="Tocar la nube para que se haga de noche">
+    <svg viewBox="0 0 600 380" aria-hidden="true">
+      <defs>
+        <linearGradient id="gp" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffffff"/>
+          <stop offset="0.75" stop-color="#ffffff"/>
+          <stop offset="1" stop-color="#dcefff"/>
+        </linearGradient>
+      </defs>
+      <g fill="url(#gp)">
+        <rect x="90" y="170" width="420" height="110" rx="40"/>
+        <circle cx="82" cy="225" r="50"/>
+        <circle cx="528" cy="232" r="48"/>
+        <circle cx="140" cy="185" r="62"/>
+        <circle cx="265" cy="125" r="92"/>
+        <circle cx="395" cy="140" r="80"/>
+        <circle cx="480" cy="200" r="58"/>
+        <circle cx="130" cy="262" r="58"/>
+        <circle cx="240" cy="283" r="62"/>
+        <circle cx="355" cy="285" r="62"/>
+        <circle cx="462" cy="262" r="56"/>
+      </g>
+    </svg>
+    <p class="frase"><span>Nunca sabes por lo que está pasando otra persona, sé amable siempre <span class="corazon">♥</span></span></p>
+  </main>
+
+<script>
+  // Nubes en tres capas (lejos, medio, cerca). Con retrasos negativos
+  // el cielo ya está lleno desde el primer segundo y el movimiento nunca se detiene.
+  const cielo = document.getElementById('cielo');
+  const capas = [
+    { n: 6, ancho: [90, 140],  dur: [110, 150], op: .45, blur: 1.5, y: [4, 90] },
+    { n: 6, ancho: [150, 220], dur: [70, 95],   op: .75, blur: 0,   y: [2, 92] },
+    { n: 4, ancho: [240, 340], dur: [38, 55],   op: .95, blur: 0,   y: [60, 95] }
+  ];
+  const r = (a, b) => a + Math.random() * (b - a);
+
+  capas.forEach(c => {
+    for (let i = 0; i < c.n; i++) {
+      const dur = r(...c.dur);
+      const el = document.createElement('div');
+      el.className = 'nube';
+      el.style.width = r(...c.ancho) + 'px';
+      el.style.top = r(...c.y) + '%';
+      el.style.opacity = c.op;
+      el.style.filter = c.blur ? `blur(${c.blur}px)` : 'none';
+      el.style.animationDuration = dur + 's';
+      el.style.animationDelay = -(i / c.n) * dur - r(0, dur / c.n) + 's';
+      el.innerHTML = '<svg viewBox="0 0 300 130"><use href="#nube"/></svg>';
+      cielo.appendChild(el);
+    }
+  });
+
+  // ---------- Estrellas ----------
+  const espacio = document.getElementById('espacio');
+  [
+    { n: 70, tam: [1, 1.8], dur: 160, op: .6 },
+    { n: 45, tam: [1.5, 2.5], dur: 90, op: .85 },
+    { n: 25, tam: [2.5, 4], dur: 45, op: 1 }
+  ].forEach(c => {
+    const capa = document.createElement('div');
+    capa.className = 'capa-estrellas';
+    capa.style.animationDuration = c.dur + 's';
+    for (let i = 0; i < c.n; i++) {
+      const x = r(0, 100), y = r(0, 100), t = r(...c.tam), d = r(2, 5), de = -r(0, 5);
+      [x, x + 100].forEach(px => {
+        const e = document.createElement('div');
+        e.className = 'estrella';
+        e.style.cssText = `left:${px}vw;top:${y}%;width:${t}px;height:${t}px;opacity:${c.op};animation-duration:${d}s;animation-delay:${de}s`;
+        capa.appendChild(e);
+      });
+    }
+    espacio.insertBefore(capa, espacio.firstChild);
+  });
+
+  // ---------- Día / noche ----------
+  const principal = document.querySelector('.principal');
+  const alternar = () => {
+    document.body.classList.toggle('noche');
+    const noche = document.body.classList.contains('noche');
+    principal.setAttribute('aria-label', 'Tocar la nube para que se haga de noche');
+    if (noche) principal.blur();
+  };
+  principal.addEventListener('click', e => { e.stopPropagation(); alternar(); });
+  principal.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); alternar(); }
+  });
+  // De noche, solo tocar el ovni devuelve el día
+  document.querySelector('.nave').addEventListener('click', () => {
+    if (document.body.classList.contains('noche')) alternar();
+  });
+</script>
+</body>
+</html>
