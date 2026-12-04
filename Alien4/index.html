@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sé amable</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cielo-1: #7ec8f2;
+    --cielo-2: #b5e0fa;
+    --cielo-3: #e9f7ff;
+    --texto: #3f79a8;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body {
+    min-height: 100vh;
+    overflow: hidden;
+    background: linear-gradient(to bottom, var(--cielo-1) 0%, var(--cielo-2) 45%, var(--cielo-3) 100%);
+    font-family: "Fredoka", "Trebuchet MS", sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Sol difuso */
+  .sol {
+    position: fixed;
+    top: -140px; right: -140px;
+    width: 420px; height: 420px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,250,215,.95) 0%, rgba(255,244,190,.55) 35%, rgba(255,244,190,0) 70%);
+    animation: brillo 7s ease-in-out infinite;
+  }
+  @keyframes brillo { 50% { transform: scale(1.12); opacity: .85; } }
+
+  /* Capa de nubes (generadas con JS) */
+  #cielo { position: fixed; inset: 0; pointer-events: none; }
+  .nube {
+    position: absolute;
+    left: 0;
+    will-change: transform;
+    animation-name: pasar;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+  .nube svg { display: block; width: 100%; height: auto; }
+  @keyframes pasar {
+    from { transform: translate3d(-400px, 0, 0); }
+    to   { transform: translate3d(calc(100vw + 100px), 0, 0); }
+  }
+
+  /* Nube principal */
+  .principal {
+    position: relative;
+    z-index: 5;
+    width: min(92vw, 680px);
+    animation: flotar 6s ease-in-out infinite;
+    filter: drop-shadow(0 18px 22px rgba(70, 130, 185, .28));
+  }
+  .principal svg { display: block; width: 100%; height: auto; }
+  .frase {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 8% 18% 0;
+    color: var(--texto);
+    font-weight: 600;
+    font-size: clamp(1.1rem, 3.9vw, 2rem);
+    line-height: 1.3;
+    text-shadow: 0 1px 0 rgba(255,255,255,.9);
+  }
+  .corazon {
+    display: inline-block;
+    margin-left: .15em;
+    font-size: .85em;
+    color: #ff8fb1;
+    animation: latir 1.8s ease-in-out infinite;
+  }
+  @keyframes flotar { 50% { transform: translateY(-14px); } }
+  @keyframes latir { 0%,100% { transform: scale(1); } 50% { transform: scale(1.3); } }
+
+
+  /* ---------- Modo noche ---------- */
+  .sol { z-index: 0; }
+  #cielo { z-index: 1; }
+  .principal { cursor: pointer; transition: opacity .9s ease; -webkit-tap-highlight-color: transparent; }
+  .principal:focus-visible { outline: 3px solid #fff; outline-offset: 8px; border-radius: 40px; }
+
+  #noche {
+    position: fixed; inset: 0; z-index: 2;
+    background: radial-gradient(ellipse at 70% 0%, #2b2f6b 0%, #14163f 45%, #070816 100%);
+    opacity: 0; pointer-events: none;
+    transition: opacity 1.2s ease;
+  }
+  .luna {
+    position: absolute; top: clamp(85px, 15%, 170px); right: 8%;
+    width: 90px; height: 90px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fffef2, #e9e6c9 60%, #cfcba8);
+    box-shadow: 0 0 60px 18px rgba(255,252,220,.25);
+  }
+  #espacio {
+    position: fixed; inset: 0; z-index: 3; overflow: hidden;
+    opacity: 0; pointer-events: none;
+    transition: opacity 1.4s ease .3s;
+  }
+  body.noche #noche, body.noche #espacio { opacity: 1; }
+  body.noche .principal { opacity: 0; pointer-events: none; }
+  body.noche .nave { pointer-events: auto; cursor: pointer; }
+
+  /* Estrellas que se desplazan: sensación de viaje */
+  .capa-estrellas {
+    position: absolute; top: 0; left: 0; height: 100%; width: 200vw;
+    animation: deriva linear infinite;
+  }
+  @keyframes deriva { to { transform: translateX(-100vw); } }
+  .estrella {
+    position: absolute; border-radius: 50%; background: #fff;
+    animation: titilar ease-in-out infinite;
+  }
+  @keyframes titilar { 50% { opacity: .25; } }
+
+  /* Nave */
+  .nave {
+    position: absolute; top: 42%; left: 0; width: 150px;
+    animation: cruzar 18s linear infinite;
+  }
+  .nave svg { display: block; width: 100%; height: auto; animation: vaiven 3s ease-in-out infinite; overflow: visible; }
+  @keyframes cruzar {
+    from { transform: translateX(-220px); }
+    to   { transform: translateX(calc(100vw + 60px)); }
+  }
+  @keyframes vaiven { 0%,100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-16px) rotate(4deg); } }
+  .luz { animation: parpadeo 1.2s ease-in-out infinite; filter: drop-shadow(0 0 4px currentColor); }
+  @keyframes parpadeo { 50% { opacity: .25; } }
+  .haz { animation: haz 2.4s ease-in-out infinite; }
+  @keyframes haz { 50% { opacity: .45; } }
+  .llama { transform-origin: 100% 50%; animation: llama .18s ease-in-out infinite alternate; }
+  @keyframes llama { to { transform: scaleX(.65); } }
+
+  /* Reproductor en la luna */
+  body.noche .luna { pointer-events: auto; }
+  .luna { display: flex; align-items: center; justify-content: center; transition: box-shadow .4s ease; }
+  .luna.sonando { animation: pulso-luna 2.4s ease-in-out infinite; }
+  @keyframes pulso-luna { 50% { box-shadow: 0 0 80px 28px rgba(255,252,220,.4); } }
+  .musica {
+    width: 38px; height: 38px; border: 0; border-radius: 50%;
+    background: transparent;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; outline: none;
+    opacity: .4;
+    transition: opacity .3s ease, transform .3s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .musica:hover, .musica:focus-visible { opacity: .85; transform: scale(1.08); }
+  .musica .icono {
+    width: 0; height: 0; margin-left: 3px;
+    border-top: 8px solid transparent; border-bottom: 8px solid transparent;
+    border-left: 12px solid #a9a47c;
+  }
+  .luna.sonando .musica { opacity: .3; }
+  .luna.sonando .musica:hover, .luna.sonando .musica:focus-visible { opacity: .75; }
+  .luna.sonando .musica .icono {
+    margin-left: 0; width: 11px; height: 15px; border: 0;
+    background: linear-gradient(90deg, #a9a47c 0 35%, transparent 35% 65%, #a9a47c 65% 100%);
+  }
+
+  /* Estrella fugaz y meteorito */
+  .fugaz, .meteorito, .impacto { position: absolute; pointer-events: none; opacity: 0; }
+  .fugaz, .meteorito { transform-origin: left center; }
+  .fugaz {
+    height: 2px; width: 170px; border-radius: 2px;
+    background: linear-gradient(90deg, #fff, rgba(255,255,255,0));
+  }
+  .fugaz::before {
+    content: ""; position: absolute; left: -2px; top: 50%;
+    width: 6px; height: 6px; margin-top: -3px; border-radius: 50%;
+    background: #fff; box-shadow: 0 0 10px 3px rgba(255,255,255,.8);
+  }
+  .meteorito {
+    height: 10px; width: 270px; border-radius: 10px;
+    background: linear-gradient(90deg, #fff6d8, #ffb347 18%, rgba(255,90,40,.55) 55%, rgba(255,90,40,0));
+  }
+  .meteorito::before {
+    content: ""; position: absolute; left: -6px; top: 50%;
+    width: 20px; height: 20px; margin-top: -10px; border-radius: 50%;
+    background: radial-gradient(circle at 40% 40%, #fff, #ffcf70 45%, #ff7a2f 100%);
+    box-shadow: 0 0 22px 8px rgba(255,140,60,.7);
+  }
+  .impacto {
+    width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%;
+    background: radial-gradient(circle, #fff 0%, #ffd27a 30%, rgba(255,120,50,.5) 60%, rgba(255,120,50,0) 100%);
+  }
+
+  /* Botones de canción anterior / siguiente */
+  .controles { position: fixed; z-index: 4; right: 22px; bottom: 26px; display: flex; gap: 6px; opacity: 0; transition: opacity 1.2s ease .6s; }
+  body.noche .controles { opacity: 1; }
+  .pista {
+    width: 34px; height: 34px; border: 0; border-radius: 50%;
+    background: transparent; color: #cfd3f5; opacity: .35;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; outline: none; pointer-events: none;
+    transition: opacity .3s ease, transform .3s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body.noche .pista { pointer-events: auto; }
+  .pista svg { width: 18px; height: 18px; }
+  .pista:hover, .pista:focus-visible { opacity: .85; transform: scale(1.12); }
+
+  /* Asteroides y láser del ovni */
+  .asteroide, .laser, .chispa { position: absolute; left: 0; top: 0; pointer-events: none; }
+  .asteroide { will-change: transform; }
+  body.noche .asteroide { pointer-events: auto; cursor: crosshair; }
+  .asteroide svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .laser {
+    height: 4px; margin-top: -2px; border-radius: 4px; opacity: 0;
+    transform-origin: 0 50%;
+    background: linear-gradient(90deg, #fff, #ff9cc0 40%, #ff4f8b);
+    box-shadow: 0 0 10px 3px rgba(255,107,154,.85);
+  }
+  .marcador {
+    position: fixed; z-index: 4; bottom: calc(30px + env(safe-area-inset-bottom, 0px)); left: 18px;
+    display: flex; flex-direction: column; gap: 5px; color: #cfd3f5; font-size: 14px; letter-spacing: .02em;
+    opacity: 0; pointer-events: none; transition: opacity 1.2s ease .6s;
+  }
+  body.noche .marcador { opacity: .7; }
+  .marcador .fila { display: flex; align-items: center; gap: 14px; }
+  @media (max-width: 480px) { .marcador { font-size: 12px; left: 12px; } .marcador .fila { gap: 9px; } }
+  .marcador b { font-weight: 600; color: #fff; }
+  .revivir {
+    width: 22px; height: 22px; margin: -3px 0 0 -4px; padding: 0; border: 0; border-radius: 50%;
+    background: transparent; color: #cfd3f5; opacity: .35; cursor: pointer; outline: none;
+    display: flex; align-items: center; justify-content: center; pointer-events: none;
+    transition: opacity .3s ease, transform .3s ease; -webkit-tap-highlight-color: transparent;
+  }
+  body.noche .revivir { pointer-events: auto; }
+  .revivir svg { width: 16px; height: 16px; }
+  .revivir:hover, .revivir:focus-visible { opacity: .9; transform: rotate(-40deg); }
+  body.nave-rota .revivir { opacity: .9; animation: aviso 1.6s ease-in-out infinite; }
+  @keyframes aviso { 50% { opacity: .35; } }
+  body.nave-rota .asteroide { pointer-events: none; cursor: default; }
+  .onda {
+    position: absolute; left: 0; top: 0; width: 60px; height: 60px; margin: -30px 0 0 -30px;
+    border-radius: 50%; border: 3px solid rgba(255,225,170,.9); pointer-events: none; opacity: 0;
+  }
+  .tierra {
+    position: absolute; left: 50%; top: calc(100% - 14vh); width: 130vw; aspect-ratio: 1; margin-left: -65vw;
+    border-radius: 50%; overflow: hidden; pointer-events: none;
+    background: radial-gradient(circle at 50% 0%, #5bbcf5 0%, #2077cc 7%, #124a9c 20%, #0a2766 60%);
+    box-shadow: 0 -6px 30px 6px rgba(120,205,255,.55), inset 0 10px 30px rgba(200,238,255,.6);
+  }
+  .tierra svg { position: absolute; left: 0; top: 0; width: 200%; height: 30%; animation: girar 300s linear infinite; }
+  @keyframes girar { to { transform: translateX(-50%); } }
+  .mensaje {
+    position: fixed; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 14px; padding: 20px; text-align: center; color: #fff; font-weight: 600; font-size: clamp(1.1rem, 3.6vw, 1.9rem);
+    text-shadow: 0 2px 12px rgba(0,0,0,.6); pointer-events: none; opacity: 0; transition: opacity 1.2s ease;
+  }
+  .mensaje p { margin: 0; }
+  .mensaje img { max-width: min(70vw, 320px); max-height: 40vh; border-radius: 14px; }
+  body.noche.fin #fin, body.noche.gano #gano { opacity: 1; }
+  .chispa { width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: #ffcf70; box-shadow: 0 0 6px 2px rgba(255,140,60,.8); }
+</style>
+</head>
+<body>
+  <div class="sol"></div>
+  <div id="cielo"></div>
+
+  <!-- Forma de nube reutilizable -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffffff"/>
+        <stop offset="1" stop-color="#e3f2fd"/>
+      </linearGradient>
+      <symbol id="nube" viewBox="0 0 300 130">
+        <g fill="url(#g)">
+          <ellipse cx="150" cy="95" rx="140" ry="32"/>
+          <circle cx="75" cy="80" r="42"/>
+          <circle cx="135" cy="55" r="52"/>
+          <circle cx="205" cy="68" r="42"/>
+          <circle cx="250" cy="88" r="28"/>
+        </g>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div id="noche"><div class="luna"><button class="musica" aria-label="Reproducir música"><span class="icono"></span></button></div>
+  </div>
+  <div id="espacio" aria-hidden="true">
+    <div class="tierra">
+      <svg viewBox="0 0 2000 300" preserveAspectRatio="none" aria-hidden="true">
+        <g id="mundo">
+        <g fill="#3fa65a" stroke="#2d8247" stroke-width="2">
+          <path d="M120 20 C170 5 260 10 300 40 C330 70 290 110 230 100 C190 130 130 90 110 60 Z"/>
+          <path d="M420 15 C480 0 560 12 600 35 C640 60 600 95 540 85 C500 110 440 80 430 50 Z"/>
+          <path d="M700 25 C760 10 850 20 880 55 C900 90 840 120 780 100 C730 95 690 60 700 25 Z"/>
+          <path d="M20 40 C50 30 80 45 70 70 C50 85 20 75 20 40 Z"/>
+        </g>
+        <g fill="#fff" opacity=".6"><ellipse cx="360" cy="24" rx="70" ry="6"/><ellipse cx="640" cy="14" rx="55" ry="5"/><ellipse cx="930" cy="30" rx="45" ry="5"/><ellipse cx="200" cy="12" rx="40" ry="4"/></g>
+        </g>
+        <use href="#mundo" x="1000"/>
+      </svg>
+    </div>
+    <div class="nave">
+      <svg viewBox="0 0 170 90">
+        <defs>
+          <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#e8edf7"/><stop offset=".55" stop-color="#9ca9c9"/><stop offset="1" stop-color="#6b789c"/>
+          </linearGradient>
+          <linearGradient id="haz" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#d9ff9a" stop-opacity=".5"/><stop offset="1" stop-color="#d9ff9a" stop-opacity="0"/>
+          </linearGradient>
+          <radialGradient id="vidrio" cx=".4" cy=".3" r=".8">
+            <stop offset="0" stop-color="#e6fbff" stop-opacity=".95"/><stop offset="1" stop-color="#7fd6f5" stop-opacity=".55"/>
+          </radialGradient>
+        </defs>
+        <path class="haz" d="M62 60 L108 60 L150 130 L20 130 Z" fill="url(#haz)"/>
+        <ellipse cx="85" cy="55" rx="46" ry="11" fill="#5c6788"/>
+        <g>
+          <circle cx="85" cy="33" r="9" fill="#8de07a"/>
+          <ellipse cx="81" cy="32" rx="2.2" ry="3" fill="#13212a"/>
+          <ellipse cx="89" cy="32" rx="2.2" ry="3" fill="#13212a"/>
+        </g>
+        <path d="M52 44 Q52 8 85 8 Q118 8 118 44 Z" fill="url(#vidrio)" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/>
+        <path d="M63 30 Q66 18 78 14" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".8"/>
+        <ellipse cx="85" cy="47" rx="80" ry="17" fill="url(#metal)"/>
+        <ellipse cx="85" cy="42" rx="70" ry="6" fill="#fff" opacity=".35"/>
+        <circle class="luz" cx="22" cy="50" r="4" fill="#ff6b9a"/>
+        <circle class="luz" cx="52" cy="56" r="4" fill="#ffe14d" style="animation-delay:.25s"/>
+        <circle class="luz" cx="85" cy="58" r="4" fill="#6bff9e" style="animation-delay:.5s"/>
+        <circle class="luz" cx="118" cy="56" r="4" fill="#ffe14d" style="animation-delay:.75s"/>
+        <circle class="luz" cx="148" cy="50" r="4" fill="#ff6b9a" style="animation-delay:1s"/>
+      </svg>
+    </div>
+  </div>
+
+    <div class="controles">
+      <button class="pista" id="anterior" aria-label="Canción anterior"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 6h2v12H6zM20 6v12L10 12z"/></svg></button>
+      <button class="pista" id="siguiente" aria-label="Canción siguiente"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M16 6h2v12h-2zM4 6l10 6L4 18z"/></svg></button>
+    </div>
+
+  <div class="marcador">
+    <div class="fila">
+      <span>Asteroides Destruidos: <b id="n-destruidos">0</b></span>
+      <span>Perdidos: <b id="n-perdidos">0</b></span>
+    </div>
+    <div class="fila">
+      <span>Impactos Nave: <b id="n-dano">0</b>/10</span>
+      <span>Tierra: <b id="n-tierra">0</b>/10</span>
+      <button class="revivir" id="revivir" aria-label="Reparar la nave" title="Reparar la nave"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4z"/></svg></button>
+    </div>
+  </div>
+
+  <div id="fin" class="mensaje"><img src="https://media.tenor.com/p_l2C1SX4bEAAAAm/confused-john.webp" alt="John Travolta confundido en el vacío del espacio"></div>
+  <div id="gano" class="mensaje"><p>¡Felicidades has salvado al planeta tierra! &lt;3</p><img src="https://media.tenor.com/zqbTB_um-dkAAAAM/heart-shape-heart-sign.gif" alt="Corazón"></div>
+
+  <main class="principal" role="button" tabindex="0" aria-label="Tocar la nube para que se haga de noche">
+    <svg viewBox="0 0 600 380" aria-hidden="true">
+      <defs>
+        <linearGradient id="gp" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffffff"/>
+          <stop offset="0.75" stop-color="#ffffff"/>
+          <stop offset="1" stop-color="#dcefff"/>
+        </linearGradient>
+      </defs>
+      <g fill="url(#gp)">
+        <rect x="90" y="170" width="420" height="110" rx="40"/>
+        <circle cx="82" cy="225" r="50"/>
+        <circle cx="528" cy="232" r="48"/>
+        <circle cx="140" cy="185" r="62"/>
+        <circle cx="265" cy="125" r="92"/>
+        <circle cx="395" cy="140" r="80"/>
+        <circle cx="480" cy="200" r="58"/>
+        <circle cx="130" cy="262" r="58"/>
+        <circle cx="240" cy="283" r="62"/>
+        <circle cx="355" cy="285" r="62"/>
+        <circle cx="462" cy="262" r="56"/>
+      </g>
+    </svg>
+    <p class="frase"><span>Nunca sabes por lo que está pasando otra persona, sé amable siempre <span class="corazon">♥</span></span></p>
+  </main>
+
+<script>
+  // Nubes en tres capas (lejos, medio, cerca). Con retrasos negativos
+  // el cielo ya está lleno desde el primer segundo y el movimiento nunca se detiene.
+  const cielo = document.getElementById('cielo');
+  const capas = [
+    { n: 6, ancho: [90, 140],  dur: [110, 150], op: .45, blur: 1.5, y: [4, 90] },
+    { n: 6, ancho: [150, 220], dur: [70, 95],   op: .75, blur: 0,   y: [2, 92] },
+    { n: 4, ancho: [240, 340], dur: [38, 55],   op: .95, blur: 0,   y: [60, 95] }
+  ];
+  const r = (a, b) => a + Math.random() * (b - a);
+
+  capas.forEach(c => {
+    for (let i = 0; i < c.n; i++) {
+      const dur = r(...c.dur);
+      const el = document.createElement('div');
+      el.className = 'nube';
+      el.style.width = r(...c.ancho) + 'px';
+      el.style.top = r(...c.y) + '%';
+      el.style.opacity = c.op;
+      el.style.filter = c.blur ? `blur(${c.blur}px)` : 'none';
+      el.style.animationDuration = dur + 's';
+      el.style.animationDelay = -(i / c.n) * dur - r(0, dur / c.n) + 's';
+      el.innerHTML = '<svg viewBox="0 0 300 130"><use href="#nube"/></svg>';
+      cielo.appendChild(el);
+    }
+  });
+
+  // ---------- Estrellas ----------
+  const espacio = document.getElementById('espacio');
+  [
+    { n: 70, tam: [1, 1.8], dur: 160, op: .6 },
+    { n: 45, tam: [1.5, 2.5], dur: 90, op: .85 },
+    { n: 25, tam: [2.5, 4], dur: 45, op: 1 }
+  ].forEach(c => {
+    const capa = document.createElement('div');
+    capa.className = 'capa-estrellas';
+    capa.style.animationDuration = c.dur + 's';
+    for (let i = 0; i < c.n; i++) {
+      const x = r(0, 100), y = r(0, 100), t = r(...c.tam), d = r(2, 5), de = -r(0, 5);
+      [x, x + 100].forEach(px => {
+        const e = document.createElement('div');
+        e.className = 'estrella';
+        e.style.cssText = `left:${px}vw;top:${y}%;width:${t}px;height:${t}px;opacity:${c.op};animation-duration:${d}s;animation-delay:${de}s`;
+        capa.appendChild(e);
+      });
+    }
+    espacio.insertBefore(capa, espacio.firstChild);
+  });
+
+  // ---------- Día / noche ----------
+  const principal = document.querySelector('.principal');
+  let autoNoche;
+  const alternar = () => {
+    clearTimeout(autoNoche);
+    document.body.classList.toggle('noche');
+    const noche = document.body.classList.contains('noche');
+    principal.setAttribute('aria-label', 'Tocar la nube para que se haga de noche');
+    if (noche) principal.blur();
+    else programarNoche(); // al volver el día, vuelve a correr la cuenta
+  };
+  principal.addEventListener('click', e => { e.stopPropagation(); alternar(); intentarMusica(); });
+  principal.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); alternar(); intentarMusica(); }
+  });
+  // De noche, solo tocar el ovni devuelve el día
+  document.querySelector('.nave').addEventListener('click', () => {
+    if (document.body.classList.contains('noche')) alternar();
+  });
+
+  // ---------- Música (archivo audio.mp3 en la misma carpeta) ----------
+  // Para agregar canciones: sube el .mp3 a la misma carpeta y añade su nombre a esta lista.
+  const CANCIONES = ['audio1.mp3', 'audio2.mp3', 'audio3.mp3'];
+  let pista = 0;
+  const audio = new Audio(CANCIONES[pista]);
+  audio.volume = 0.5;
+  const luna = document.querySelector('.luna');
+  const botonMusica = document.querySelector('.musica');
+  botonMusica.addEventListener('click', () => {
+    if (audio.paused) {
+      audio.volume = 0.5;
+      audio.play().catch(() => {});
+    } else {
+      audio.pause();
+    }
+  });
+  audio.addEventListener('playing', () => {
+    luna.classList.add('sonando');
+    botonMusica.setAttribute('aria-label', 'Pausar música');
+  });
+  audio.addEventListener('pause', () => {
+    luna.classList.remove('sonando');
+    botonMusica.setAttribute('aria-label', 'Reproducir música');
+  });
+  // Al volver el día, la música baja de volumen poco a poco (~2 s) y se detiene
+  const VOLUMEN = 0.5;
+  let fundido;
+  const apagarSuave = () => {
+    clearInterval(fundido);
+    if (audio.paused) return;
+    const paso = VOLUMEN / 40;
+    fundido = setInterval(() => {
+      if (audio.volume > paso) {
+        audio.volume = Math.max(0, audio.volume - paso);
+      } else {
+        clearInterval(fundido);
+        audio.pause();
+        audio.volume = VOLUMEN;
+      }
+    }, 50);
+  };
+  new MutationObserver(() => {
+    if (document.body.classList.contains('noche')) {
+      // Si vuelve la noche en pleno fundido, se recupera el volumen
+      clearInterval(fundido);
+      audio.volume = VOLUMEN;
+    } else {
+      apagarSuave();
+    }
+  }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+  // ---------- Estrella fugaz (mitad de la canción) y meteorito (final) ----------
+  const crear = clase => {
+    const el = document.createElement('div');
+    el.className = clase;
+    espacio.insertBefore(el, document.querySelector('.nave')); // detrás del ovni
+    return el;
+  };
+
+  const lanzarFugaz = () => {
+    const W = innerWidth, H = innerHeight, ang = 25;
+    const dist = Math.max(W * r(0.5, 0.8), 380);
+    const dx = -dist * Math.cos(ang * Math.PI / 180);
+    const dy = dist * Math.sin(ang * Math.PI / 180);
+    const el = crear('fugaz');
+    el.style.left = r(0.4, 1.0) * W + 'px';
+    el.style.top = r(0.02, 0.4) * H + 'px';
+    el.animate([
+      { transform: `translate(0,0) rotate(-${ang}deg)`, opacity: 0 },
+      { opacity: 1, offset: .12 },
+      { opacity: 1, offset: .7 },
+      { transform: `translate(${dx}px,${dy}px) rotate(-${ang}deg)`, opacity: 0 }
+    ], { duration: r(1100, 1900), easing: 'ease-in', fill: 'forwards' }).onfinish = () => el.remove();
+  };
+
+  // Lluvia de estrellas fugaces (~6 s)
+  const lluvia = () => {
+    for (let i = 0; i < 16; i++) setTimeout(lanzarFugaz, r(0, 6000));
+  };
+
+  // Temblor de pantalla cuando el meteorito impacta
+  const temblor = () => {
+    const kf = [
+      { transform: 'translate(0,0) scale(1)' },
+      { transform: 'translate(-8px,5px) scale(1.025)', offset: .08 },
+      { transform: 'translate(7px,-6px) scale(1.025)', offset: .2 },
+      { transform: 'translate(-6px,-3px) scale(1.02)', offset: .35 },
+      { transform: 'translate(5px,4px) scale(1.015)', offset: .5 },
+      { transform: 'translate(-3px,2px) scale(1.01)', offset: .7 },
+      { transform: 'translate(0,0) scale(1)' }
+    ];
+    [document.getElementById('noche'), espacio].forEach(el => el.animate(kf, { duration: 700, easing: 'ease-out' }));
+    if (navigator.vibrate) navigator.vibrate(200);
+  };
+
+  // Estrellas fugaces al azar mientras suena la música
+  let temporizadorAzar;
+  const programarAzar = () => {
+    clearTimeout(temporizadorAzar);
+    temporizadorAzar = setTimeout(() => {
+      if (!audio.paused) lanzarFugaz();
+      programarAzar();
+    }, r(7000, 16000));
+  };
+  audio.addEventListener('playing', programarAzar);
+  audio.addEventListener('pause', () => clearTimeout(temporizadorAzar));
+
+  let ultimoImpacto = -1;
+  const lanzarMeteorito = () => {
+    const W = innerWidth, H = innerHeight;
+    const ang = r(52, 72);                       // inclinación
+    const sentido = Math.random() < 0.5 ? -1 : 1; // -1: cae hacia la izquierda, 1: hacia la derecha
+    // Lugar de impacto aleatorio (evita repetir la zona del anterior)
+    let finX;
+    for (let k = 0; k < 6; k++) {
+      finX = r(0.12, 0.88) * W;
+      if (Math.abs(finX - ultimoImpacto) > W * 0.25) break;
+    }
+    ultimoImpacto = finX;
+    const finY = H * r(0.8, 0.96), iniY = -60;
+    const dy = finY - iniY;
+    const dx = sentido * dy / Math.tan(ang * Math.PI / 180);
+    const giro = sentido < 0 ? -ang : ang, espejo = sentido < 0 ? 1 : -1;
+    const el = crear('meteorito');
+    el.style.left = finX - dx + 'px';
+    el.style.top = iniY + 'px';
+    el.animate([
+      { transform: `translate(0,0) rotate(${giro}deg) scaleX(${espejo})`, opacity: 1 },
+      { transform: `translate(${dx}px,${dy}px) rotate(${giro}deg) scaleX(${espejo})`, opacity: 1 }
+    ], { duration: r(3800, 5000), easing: 'cubic-bezier(.4,0,.9,.6)', fill: 'forwards' }).onfinish = () => {
+      el.remove();
+      temblor();
+      // Destello del impacto
+      const im = crear('impacto');
+      im.style.left = finX + 'px';
+      im.style.top = finY + 'px';
+      im.animate([
+        { transform: 'scale(1)', opacity: 1 },
+        { transform: 'scale(16)', opacity: 0 }
+      ], { duration: 1000, easing: 'ease-out', fill: 'forwards' }).onfinish = () => im.remove();
+    };
+  };
+
+  // Se dispara según el avance de la canción y se reinicia en cada vuelta del loop
+  let vistoMitad = false, vistoFinal = false;
+  audio.addEventListener('timeupdate', () => {
+    const d = audio.duration, t = audio.currentTime;
+    if (!isFinite(d) || d < 15) return;
+    if (t < 2) { vistoMitad = false; vistoFinal = false; }
+    if (!vistoMitad && t >= d / 2 && t < d - 8) { vistoMitad = true; lluvia(); }
+    if (!vistoFinal && t >= d - 6) { vistoFinal = true; lanzarMeteorito(); }
+  });
+
+  // ---------- Noche automática ----------
+  // Si nadie toca la nube en 10 segundos (al abrir o al volver el día), se hace de noche y se intenta iniciar la música.
+  const ESPERA_NOCHE = 10000; // milisegundos
+  let musicaPendiente = false;
+  const intentarMusica = () => {
+    audio.volume = VOLUMEN;
+    audio.play().catch(() => { musicaPendiente = true; }); // el navegador puede bloquearla
+  };
+  const programarNoche = () => {
+    clearTimeout(autoNoche);
+    autoNoche = setTimeout(() => {
+      if (!document.body.classList.contains('noche')) { alternar(); intentarMusica(); }
+    }, ESPERA_NOCHE);
+  };
+  programarNoche(); // al abrir la página
+  // Si el navegador bloqueó la música, empieza con el primer toque (salvo en la luna o el ovni)
+  ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, e => {
+    if (!musicaPendiente) return;
+    if (e.target.closest && e.target.closest('.musica, .nave')) return;
+    musicaPendiente = false;
+    if (document.body.classList.contains('noche')) intentarMusica();
+  }));
+  audio.addEventListener('playing', () => { musicaPendiente = false; });
+  audio.addEventListener('pause', () => { if (!document.body.classList.contains('noche')) musicaPendiente = false; });
+
+  // ---------- Cambiar de canción ----------
+  const cambiarCancion = paso => {
+    pista = (pista + paso + CANCIONES.length) % CANCIONES.length;
+    vistoMitad = false; vistoFinal = false;
+    audio.src = CANCIONES[pista];
+    audio.volume = VOLUMEN;
+    audio.play().catch(() => {});
+  };
+  document.getElementById('anterior').addEventListener('click', () => cambiarCancion(-1));
+  document.getElementById('siguiente').addEventListener('click', () => cambiarCancion(1));
+  // Al terminar una canción pasa a la siguiente (con una sola, se repite)
+  audio.addEventListener('ended', () => cambiarCancion(1));
+
+  // ---------- Asteroides al azar y láser del ovni ----------
+  // De noche caen asteroides; al hacerles clic, el ovni dispara un láser y los destruye.
+  const naveEl = document.querySelector('.nave');
+  const asteroides = new Set();
+  const esNoche = () => document.body.classList.contains('noche');
+  const tierraEl = document.querySelector('.tierra');
+  let tierraAnim = null;
+
+  const rocaSVG = () => {
+    const n = 11, pts = [];
+    for (let i = 0; i < n; i++) {
+      const a = i / n * Math.PI * 2, d = r(38, 50);
+      pts.push((50 + Math.cos(a) * d).toFixed(1) + ',' + (50 + Math.sin(a) * d).toFixed(1));
+    }
+    return `<svg viewBox="0 0 100 100"><polygon points="${pts.join(' ')}" fill="#6f6a66" stroke="#a79f98" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="38" cy="40" r="8" fill="#57524f"/><circle cx="62" cy="58" r="6" fill="#57524f"/><circle cx="44" cy="66" r="4" fill="#57524f"/></svg>`;
+  };
+
+  const MAX_DANO = 10;
+  let destruidos = 0, perdidos = 0, dano = 0, naveRota = false, tierra = 0, terminado = false, ganado = false;
+  const marcador = () => {
+    document.getElementById('n-destruidos').textContent = destruidos;
+    document.getElementById('n-perdidos').textContent = perdidos;
+    const d = document.getElementById('n-dano');
+    d.textContent = dano;
+    d.style.color = dano >= 7 ? '#ff8fa3' : '';
+    const t = document.getElementById('n-tierra');
+    t.textContent = tierra;
+    t.style.color = tierra >= 7 ? '#ff8fa3' : '';
+  };
+
+  const explotar = (cx, cy) => {
+    const im = crear('impacto');
+    im.style.left = cx + 'px'; im.style.top = cy + 'px';
+    im.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(5)', opacity: 0 }], { duration: 500, easing: 'ease-out', fill: 'forwards' }).onfinish = () => im.remove();
+    for (let i = 0; i < 14; i++) {
+      const c = crear('chispa'), a = r(0, Math.PI * 2), d = r(30, 110);
+      c.style.left = cx + 'px'; c.style.top = cy + 'px';
+      c.animate([
+        { transform: 'translate(0,0)', opacity: 1 },
+        { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d}px)`, opacity: 0 }
+      ], { duration: r(500, 900), easing: 'ease-out', fill: 'forwards' }).onfinish = () => c.remove();
+    }
+  };
+
+  const lanzarAsteroide = () => {
+    const W = innerWidth, H = innerHeight, tam = r(46, 84);
+    const el = crear('asteroide');
+    el.style.width = el.style.height = tam + 'px';
+    el.innerHTML = rocaSVG();
+    const x0 = r(0.05, 0.95) * W - tam / 2, x1 = x0 + r(-0.3, 0.3) * W;
+    const giro = r(180, 540) * (Math.random() < 0.5 ? -1 : 1);
+    const anim = el.animate([
+      { transform: `translate(${x0}px,-100px) rotate(0deg)` },
+      { transform: `translate(${x1}px,${H + 100}px) rotate(${giro}deg)` }
+    ], { duration: r(7000, 12000), easing: 'linear', fill: 'forwards' });
+    anim.onfinish = () => { if (asteroides.delete(el)) { perdidos++; marcador(); } el.remove(); };
+    el.addEventListener('click', e => { e.stopPropagation(); destruirAsteroide(el, anim); });
+    asteroides.add(el);
+  };
+
+  const destruirAsteroide = (el, anim) => {
+    if (!esNoche() || naveRota || !asteroides.has(el)) return;
+    asteroides.delete(el);
+    destruidos++; marcador();
+    if (destruidos >= 100 && !ganado && !terminado) ganar();
+    anim.pause();
+    el.style.pointerEvents = 'none';
+    const b = el.getBoundingClientRect();
+    const cx = b.left + b.width / 2, cy = b.top + b.height / 2;
+
+    // Láser desde el ovni hasta el asteroide
+    const nb = naveEl.querySelector('svg').getBoundingClientRect();
+    const x1 = Math.min(Math.max(nb.left + nb.width / 2, 0), innerWidth);
+    const y1 = nb.top + nb.height * 0.6;
+    const len = Math.hypot(cx - x1, cy - y1), ang = Math.atan2(cy - y1, cx - x1);
+    const laser = crear('laser');
+    laser.style.cssText = `left:${x1}px;top:${y1}px;width:${len}px;transform:rotate(${ang}rad)`;
+    laser.animate([{ opacity: 1 }, { opacity: 1, offset: .5 }, { opacity: 0 }], { duration: 280, fill: 'forwards' }).onfinish = () => laser.remove();
+
+    // Explosión
+    setTimeout(() => { el.remove(); explotar(cx, cy); }, 120);
+  };
+
+  // Gran estallido (usado cuando explota la Tierra)
+  const estallido = (cx, cy) => {
+    const im = crear('impacto');
+    im.style.left = cx + 'px'; im.style.top = cy + 'px';
+    im.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(30)', opacity: 0 }], { duration: 1000, easing: 'ease-out', fill: 'forwards' }).onfinish = () => im.remove();
+    for (let i = 0; i < 40; i++) {
+      const c = crear('chispa'), a = r(0, Math.PI * 2), d = r(80, 380);
+      c.style.left = cx + 'px'; c.style.top = cy + 'px';
+      c.style.background = ['#ffcf70', '#ff7a2f', '#fff6d8', '#5bbcf5', '#3fa65a'][Math.floor(r(0, 5))];
+      c.animate([
+        { transform: 'translate(0,0) scale(1.5)', opacity: 1 },
+        { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d}px) scale(.4)`, opacity: 0 }
+      ], { duration: r(800, 1600), easing: 'cubic-bezier(.1,.7,.3,1)', fill: 'forwards' }).onfinish = () => c.remove();
+    }
+  };
+
+  // Un asteroide cae sobre la Tierra
+  const golpeTierra = (el, cx, cy) => {
+    asteroides.delete(el); el.remove(); explotar(cx, cy);
+    tierra++; marcador();
+    tierraEl.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(2) saturate(1.4)', offset: .2 }, { filter: 'brightness(1)' }], { duration: 500 });
+    if (tierra >= MAX_DANO && !terminado) explotarTodo();
+  };
+
+  // 10 impactos: explota la Tierra y todo lo demás; queda el vacío (y Travolta)
+  const explotarTodo = () => {
+    terminado = true;
+    if (!naveRota) destruirNave();
+    // Los asteroides que seguían cayendo también explotan (sin contarse)
+    asteroides.forEach(a => {
+      const b = a.getBoundingClientRect();
+      explotar(b.left + b.width / 2, b.top + b.height / 2);
+      a.remove();
+    });
+    asteroides.clear();
+    const tb = tierraEl.getBoundingClientRect(), cx = tb.left + tb.width / 2;
+    [0, 250, 500, 750, 1000].forEach(t => setTimeout(() => {
+      estallido(cx + r(-.35, .35) * innerWidth, tb.top + r(0, 70)); temblor();
+    }, t));
+    setTimeout(() => {
+      tierraAnim = tierraEl.animate([
+        { opacity: 1, filter: 'brightness(1)' }, { opacity: 1, filter: 'brightness(3)', offset: .4 }, { opacity: 0, filter: 'brightness(3)' }
+      ], { duration: 1200, fill: 'forwards' });
+    }, 1100);
+    setTimeout(() => document.body.classList.add('fin'), 3200);
+  };
+
+  // 100 asteroides destruidos: ¡se salvó la Tierra!
+  const ganar = () => {
+    ganado = true;
+    asteroides.forEach(a => {
+      const b = a.getBoundingClientRect();
+      explotar(b.left + b.width / 2, b.top + b.height / 2);
+      a.remove();
+    });
+    asteroides.clear();
+    setTimeout(() => document.body.classList.add('gano'), 600);
+  };
+
+  // Sacudida de la nave (usa la propiedad translate, que se suma a su vaivén)
+  const sacudirNave = () => {
+    const svg = naveEl.querySelector('svg'), sin = 'drop-shadow(0 0 0 rgba(255,60,60,0))', rojo = 'drop-shadow(0 0 10px rgba(255,60,60,.9))';
+    svg.animate([
+      { translate: '0 0', filter: sin },
+      { translate: '-10px 4px', filter: rojo, offset: .1 },
+      { translate: '9px -5px', filter: rojo, offset: .25 },
+      { translate: '-7px 3px', filter: rojo, offset: .42 },
+      { translate: '5px -3px', filter: rojo, offset: .6 },
+      { translate: '-2px 1px', filter: sin, offset: .8 },
+      { translate: '0 0', filter: sin }
+    ], { duration: 650, easing: 'ease-out' });
+    if (navigator.vibrate) navigator.vibrate(120);
+  };
+
+  // Gran explosión: la nave se destruye al llegar a 10 golpes
+  const destruirNave = () => {
+    naveRota = true;
+    document.body.classList.add('nave-rota');
+    const nb = naveEl.querySelector('svg').getBoundingClientRect();
+    const cx = nb.left + nb.width / 2, cy = nb.top + nb.height * .45;
+    naveEl.style.visibility = 'hidden';
+
+    // Destello y ondas expansivas
+    const im = crear('impacto');
+    im.style.left = cx + 'px'; im.style.top = cy + 'px';
+    im.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(40)', opacity: 0 }], { duration: 1200, easing: 'ease-out', fill: 'forwards' }).onfinish = () => im.remove();
+    [0, 180].forEach(retraso => {
+      const o = crear('onda');
+      o.style.left = cx + 'px'; o.style.top = cy + 'px';
+      o.animate([{ transform: 'scale(.2)', opacity: .9 }, { transform: 'scale(16)', opacity: 0 }], { duration: 1000, delay: retraso, easing: 'ease-out', fill: 'both' }).onfinish = () => o.remove();
+    });
+
+    // Chispas y fragmentos del casco
+    const colores = ['#ffcf70', '#ff7a2f', '#fff6d8', '#e8edf7', '#9ca9c9', '#8de07a'];
+    for (let i = 0; i < 70; i++) {
+      const c = crear('chispa'), a = r(0, Math.PI * 2), d = r(90, 460), t = r(.8, 2.4);
+      c.style.left = cx + 'px'; c.style.top = cy + 'px';
+      c.style.background = colores[Math.floor(r(0, colores.length))];
+      c.animate([
+        { transform: `translate(0,0) scale(${t})`, opacity: 1 },
+        { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d + r(0, 80)}px) scale(${t * .4})`, opacity: 0 }
+      ], { duration: r(800, 1800), easing: 'cubic-bezier(.1,.7,.3,1)', fill: 'forwards' }).onfinish = () => c.remove();
+    }
+
+    // Solo en la explosión final de la Tierra: la onda de choque se lleva los asteroides (sin contarlos)
+    if (terminado) {
+      asteroides.forEach(a => {
+        const b = a.getBoundingClientRect();
+        explotar(b.left + b.width / 2, b.top + b.height / 2);
+        a.remove();
+      });
+      asteroides.clear();
+    }
+    temblor();
+    setTimeout(temblor, 350);
+  };
+
+  const repararNave = (animar = true) => {
+    naveRota = false; dano = 0; marcador();
+    if (document.body.classList.contains('nave-rota')) document.body.classList.remove('nave-rota');
+    naveEl.style.visibility = '';
+    if (animar) naveEl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 800, easing: 'ease-out' });
+  };
+  document.getElementById('revivir').addEventListener('click', e => {
+    e.stopPropagation();
+    if (!esNoche()) return;
+    destruidos = 0; perdidos = 0; tierra = 0; terminado = false; ganado = false;
+    if (tierraAnim) { tierraAnim.cancel(); tierraAnim = null; }
+    document.body.classList.remove('fin', 'gano');
+    repararNave();
+  });
+
+  // Detección de choques asteroide-nave en cada cuadro
+  const revisarChoques = () => {
+    if (esNoche() && asteroides.size) {
+      const nb = naveEl.querySelector('svg').getBoundingClientRect();
+      const L = nb.left + nb.width * .1, R = nb.right - nb.width * .1, T = nb.top + nb.height * .08, B = nb.top + nb.height * .72;
+      const tb = tierraEl.getBoundingClientRect(), ecx = tb.left + tb.width / 2, ecy = tb.top + tb.height / 2, eR = tb.width / 2;
+      asteroides.forEach(el => {
+        const b = el.getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2;
+        const rad = parseFloat(el.style.width) * .38;
+        if (Math.hypot(cx - ecx, cy - ecy) < eR + rad * .3) { golpeTierra(el, cx, cy); return; }
+        const px = Math.min(Math.max(cx, L), R), py = Math.min(Math.max(cy, T), B);
+        if (!naveRota && Math.hypot(cx - px, cy - py) < rad) {
+          asteroides.delete(el); el.remove();
+          explotar(cx, cy); perdidos++; dano++; marcador();
+          if (dano >= MAX_DANO) destruirNave(); else sacudirNave();
+        }
+      });
+    }
+    requestAnimationFrame(revisarChoques);
+  };
+  requestAnimationFrame(revisarChoques);
+
+  // Aparecen cada pocos segundos, solo de noche (máximo 7 a la vez)
+  const ciclo = () => {
+    if (esNoche() && !ganado && !terminado && asteroides.size < 7) lanzarAsteroide();
+    setTimeout(ciclo, r(1800, 4200));
+  };
+  setTimeout(ciclo, 3000);
+
+  // Al volver el día, desaparecen
+  new MutationObserver(() => {
+    if (esNoche()) return;
+    asteroides.forEach(a => a.remove());
+    asteroides.clear();
+    // Los contadores y el daño se conservan al volver el día; solo el icono de revivir los reinicia
+  }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+</script>
+</body>
+</html>
