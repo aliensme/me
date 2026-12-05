@@ -250,7 +250,7 @@
   body.noche .revivir { pointer-events: auto; }
   .revivir svg { width: 16px; height: 16px; }
   .revivir:hover, .revivir:focus-visible { opacity: .9; transform: rotate(-40deg); }
-  body.nave-rota .revivir { opacity: .9; animation: aviso 1.6s ease-in-out infinite; }
+  body.nave-rota .revivir, body.reiniciar .revivir { opacity: .9; animation: aviso 1.6s ease-in-out infinite; }
   @keyframes aviso { 50% { opacity: .35; } }
   body.nave-rota .asteroide { pointer-events: none; cursor: default; }
   .onda {
@@ -742,7 +742,7 @@
   const asteroides = new Set();
   const esNoche = () => document.body.classList.contains('noche');
   const tierraEl = document.querySelector('.tierra');
-  let tierraAnim = null, fuegos = null, finFuegos = null, finMensaje = null;
+  let tierraAnim = null, fuegos = null, finFuegos = null, finMensaje = null, finTravolta = null;
 
   const rocaSVG = () => {
     const n = 11, pts = [];
@@ -866,7 +866,11 @@
         { opacity: 1, filter: 'brightness(1)' }, { opacity: 1, filter: 'brightness(3)', offset: .4 }, { opacity: 0, filter: 'brightness(3)' }
       ], { duration: 1200, fill: 'forwards' });
     }, 1100);
-    setTimeout(() => document.body.classList.add('fin'), 3200);
+    setTimeout(() => {
+      if (!terminado) return; // por si se reinició antes
+      document.body.classList.add('fin');
+      finTravolta = setTimeout(() => document.body.classList.remove('fin'), 60000); // el gif de Travolta dura 1 minuto
+    }, 3200);
   };
 
   // Fuegos artificiales lanzados desde la Tierra (puntaje perfecto)
@@ -898,6 +902,7 @@
   // 100 asteroides destruidos: ¡se salvó la Tierra!
   const ganar = () => {
     ganado = true;
+    document.body.classList.add('reiniciar'); // el icono de reiniciar titila para avisar
     const perfecto = perdidos === 0 && dano === 0 && tierra === 0; // 0 perdidos, 0 impactos en la nave y en la Tierra
     asteroides.forEach(a => {
       const b = a.getBoundingClientRect();
@@ -985,7 +990,8 @@
     if (!esNoche()) return;
     destruidos = 0; perdidos = 0; tierra = 0; terminado = false; ganado = false;
     if (tierraAnim) { tierraAnim.cancel(); tierraAnim = null; }
-    document.body.classList.remove('fin', 'gano', 'perfecto');
+    document.body.classList.remove('fin', 'gano', 'perfecto', 'reiniciar');
+    clearTimeout(finTravolta);
     clearInterval(fuegos); clearTimeout(finFuegos); clearTimeout(finMensaje);
     repararNave();
   });
