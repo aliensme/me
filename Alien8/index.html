@@ -496,7 +496,7 @@
       const unidad = t + sep; span.textContent = unidad;
       const ancho = span.offsetWidth;
       span.textContent = unidad + unidad;
-      tituloEl.style.setProperty('--dur', Math.max(ancho / 40, 5) + 's'); // ~40 px por segundo
+      tituloEl.style.setProperty('--dur', Math.max(ancho / 25, 5) + 's'); // ~40 px por segundo
       tituloEl.classList.add('scroll');
     }
   };
