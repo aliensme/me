@@ -915,8 +915,8 @@
       finMensaje = setTimeout(() => document.body.classList.remove('gano', 'perfecto'), 60000); // el mensaje y el gif duran 1 minuto
       if (perfecto) {
         document.body.classList.add('perfecto'); iniciarFuegos();
-        // Pasado 1 minuto: se van los fuegos y los gifs laterales; queda la celebración normal
-        finFuegos = setTimeout(() => { document.body.classList.remove('perfecto'); clearInterval(fuegos); }, 60000);
+        // A los 20 segundos se van los fuegos y los gifs laterales; el mensaje sigue hasta el minuto
+        finFuegos = setTimeout(() => { document.body.classList.remove('perfecto'); clearInterval(fuegos); }, 20000);
       }
     }, 600);
   };
