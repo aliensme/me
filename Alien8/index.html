@@ -478,7 +478,7 @@
 
   // ---------- Música (archivo audio.mp3 en la misma carpeta) ----------
   // Para agregar canciones: sube el .mp3 a la misma carpeta y añade su nombre a esta lista.
-  const CANCIONES = ['audio1.mp3', 'audio2.mp3', 'audio3.mp3', 'audio4.mp3', 'audio5.mp3', 'audio6.mp3', 'audio7.mp3', 'audio8.mp3'];
+  const CANCIONES = ['audio1.mp3', 'audio2.mp3', 'audio3.mp3', 'audio4.mp3', 'audio5.mp3', 'audio6.mp3', 'audio7.mp3', 'audio8.mp3', 'audio9.mp3', 'audio10.mp3', 'audio11.mp3', 'audio12.mp3', 'audio13.mp3'];
   let pista = 0;
   const audio = new Audio(CANCIONES[pista]);
 
@@ -496,7 +496,7 @@
       const unidad = t + sep; span.textContent = unidad;
       const ancho = span.offsetWidth;
       span.textContent = unidad + unidad;
-      tituloEl.style.setProperty('--dur', Math.max(ancho / 25, 5) + 's'); // ~40 px por segundo
+      tituloEl.style.setProperty('--dur', Math.max(ancho / 40, 5) + 's'); // ~40 px por segundo
       tituloEl.classList.add('scroll');
     }
   };
@@ -742,7 +742,7 @@
   const asteroides = new Set();
   const esNoche = () => document.body.classList.contains('noche');
   const tierraEl = document.querySelector('.tierra');
-  let tierraAnim = null, fuegos = null, finFuegos = null;
+  let tierraAnim = null, fuegos = null, finFuegos = null, finMensaje = null;
 
   const rocaSVG = () => {
     const n = 11, pts = [];
@@ -907,10 +907,11 @@
     asteroides.clear();
     setTimeout(() => {
       document.body.classList.add('gano');
+      finMensaje = setTimeout(() => document.body.classList.remove('gano', 'perfecto'), 60000); // el mensaje y el gif duran 1 minuto
       if (perfecto) {
         document.body.classList.add('perfecto'); iniciarFuegos();
         // Pasado 1 minuto: se van los fuegos y los gifs laterales; queda la celebración normal
-        finFuegos = setTimeout(() => { document.body.classList.remove('perfecto'); clearInterval(fuegos); }, 20000);
+        finFuegos = setTimeout(() => { document.body.classList.remove('perfecto'); clearInterval(fuegos); }, 60000);
       }
     }, 600);
   };
@@ -985,7 +986,7 @@
     destruidos = 0; perdidos = 0; tierra = 0; terminado = false; ganado = false;
     if (tierraAnim) { tierraAnim.cancel(); tierraAnim = null; }
     document.body.classList.remove('fin', 'gano', 'perfecto');
-    clearInterval(fuegos); clearTimeout(finFuegos);
+    clearInterval(fuegos); clearTimeout(finFuegos); clearTimeout(finMensaje);
     repararNave();
   });
 
